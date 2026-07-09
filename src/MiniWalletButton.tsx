@@ -1,0 +1,123 @@
+import type { MiniWalletButtonProps } from "./types.ts"
+import { useMiniWallet } from "./useMiniWallet.ts"
+import { WALLETS } from "./constants.ts"
+import { useCallback, useState } from "react"
+import disconnectIcon from "./icons/disconnect.svg"
+
+export function MiniWalletButton({
+  label = "Connect Wallet",
+}: MiniWalletButtonProps) {
+  const {
+    account,
+    balance,
+    isConnected,
+    selectedChain,
+    wallet,
+    switchChain,
+    chains,
+    connect,
+    disconnect,
+  } = useMiniWallet()
+
+  // UI层hook
+  const [modalOpen, setModalOpen] = useState<boolean>(false)
+
+  const openModal = useCallback(() => {
+    setModalOpen(true)
+  }, [])
+
+  const closeModal = useCallback(() => {
+    setModalOpen(false)
+  }, [])
+
+  return isConnected ? (
+    <section className="inline-flex items-center justify-center text-center">
+      <select
+        value={selectedChain?.id}
+        onChange={(e) =>
+          switchChain(chains.find((c) => c.id === Number(e.target.value))!)
+        }
+        className="mr-4 text-gray-600"
+      >
+        {chains.map((chain) => (
+          <option key={chain.id} value={chain.id}>
+            {chain.name}
+          </option>
+        ))}
+      </select>
+      <div className="flex items-center justify-center space-x-2 rounded-md bg-white px-2 py-2.5 shadow-lg shadow-gray-200">
+        {wallet && (
+          <img src={wallet.icon} alt={wallet.name} className="h-6 w-6" />
+        )}
+        <div className="mr-1">
+          {account.slice(0, 6)}...{account.slice(-4)}
+        </div>
+        <span className="text-sm text-gray-400">
+          ({balance} {selectedChain?.symbol ?? ""})
+        </span>
+        <button
+          className="h-6 w-6 cursor-pointer rounded-full"
+          onClick={disconnect}
+        >
+          <img src={disconnectIcon} alt="disconnect" className="h-[22px] w-6" />
+        </button>
+      </div>
+    </section>
+  ) : (
+    <div>
+      <button
+        type="button"
+        onClick={openModal}
+        className="cursor-pointer rounded-xl bg-blue-500 px-4 py-2 text-white shadow-lg shadow-blue-500/50"
+      >
+        {label}
+      </button>
+      {modalOpen && (
+        <div className="z-index-10 fixed top-0 right-0 bottom-0 left-0 bg-[rgba(0,0,0,0.5)]">
+          <div className="absolute top-1/2 left-1/2 flex h-auto w-[460px] -translate-x-1/2 -translate-y-1/2 flex-col gap-2 rounded-md bg-white p-6">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-2xl font-bold">Connect Wallet</span>
+              <button
+                type="button"
+                aria-label="Close"
+                className="cursor-pointer rounded-full p-1 hover:bg-gray-100"
+                onClick={closeModal}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="h-5 w-5"
+                >
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
+              </button>
+            </div>
+            {WALLETS.map((w) => (
+              <button
+                key={w.id}
+                type="button"
+                onClick={() => {
+                  setModalOpen(false)
+                  connect(w)
+                }}
+                className="flex cursor-pointer items-center gap-2 rounded-md border border-gray-300 px-4 py-2"
+              >
+                <img src={w.icon} alt={w.name} className="h-8 w-8" />
+                <div className="flex flex-col justify-between text-left">
+                  <p>{w.name}</p>
+                  <span className="text-xs text-gray-500">
+                    Connect your {w.name} wallet
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

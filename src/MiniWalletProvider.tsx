@@ -97,7 +97,7 @@ export function MiniWalletProvider({
         params: [{ eth_accounts: {} }],
       })
     } catch (e) {
-      console.error(e)
+      console.error("disconnect error: ", e)
     } finally {
       setAccount("")
       setSelectedWalletId("")
@@ -137,7 +137,7 @@ export function MiniWalletProvider({
       })
       setBalanceValue(BigInt(balanceRes as string).toString())
     } catch (e) {
-      console.error(e)
+      console.error("getBalance error: ", e)
     }
   }, [account, curWalletProvider])
 

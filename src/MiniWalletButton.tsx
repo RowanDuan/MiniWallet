@@ -37,7 +37,7 @@ export function MiniWalletButton({
         onChange={(e) =>
           switchChain(chains.find((c) => c.id === Number(e.target.value))!)
         }
-        className="mr-4 text-gray-600"
+        className="bg-transparent1 mr-4 cursor-pointer rounded-sm border-none p-1 text-gray-600 outline-none hover:bg-gray-100"
       >
         {chains.map((chain) => (
           <option key={chain.id} value={chain.id}>
@@ -45,7 +45,7 @@ export function MiniWalletButton({
           </option>
         ))}
       </select>
-      <div className="flex items-center justify-center space-x-2 rounded-md bg-white px-2 py-2.5 shadow-lg shadow-gray-200">
+      <div className="flex items-center justify-center space-x-2 rounded-md bg-white px-2 py-2.5 shadow-lg inset-ring-1 shadow-gray-200 inset-ring-gray-100">
         {wallet && (
           <img src={wallet.icon} alt={wallet.name} className="h-6 w-6" />
         )}

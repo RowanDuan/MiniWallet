@@ -10,6 +10,20 @@ React 钱包连接按钮组件：一键连接浏览器扩展钱包，展示账�
 - 多钱包支持（EIP-6963 发现）：MetaMask、OKX、Phantom、Coinbase
 - 刷新后自动恢复上次连接（`localStorage` + `eth_accounts`）
 
+### 安装
+
+```bash
+pnpm add miniwallet
+```
+
+或使用其他包管理工具：
+
+```bash
+npm install miniwallet
+# 或
+yarn add miniwallet
+```
+
 ## 快速开始
 
 ### 本地 Demo
@@ -123,7 +137,7 @@ type WalletProvider = {
 | 钱包 | EIP-6963 rdns |
 |------|----------------|
 | MetaMask | `io.metamask` |
-| OKX | `com.okx.wallet` |
+| OKX | `com.okex.wallet`（旧品牌okex问题，兼容 `com.okx.wallet`） |
 | Phantom | `app.phantom` |
 | Coinbase | `com.coinbase.wallet` |
 

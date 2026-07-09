@@ -73,10 +73,6 @@ export function MiniWalletProvider({
         })) as string[]
         console.log("accounts: ", accounts)
         console.log("provider.chainId: ", provider.chainId)
-        console.log(
-          "parseInt chainId: ",
-          parseInt(provider.chainId as string, 16)
-        )
         const chainId = parseInt(provider.chainId as string, 16)
         setAccount(accounts[0])
         setSelectedWalletId(id)
@@ -96,11 +92,10 @@ export function MiniWalletProvider({
         alert("请安装钱包")
         return
       }
-      const res = await curWalletProvider.request({
+      await curWalletProvider.request({
         method: "wallet_revokePermissions",
         params: [{ eth_accounts: {} }],
       })
-      console.log("res: ", res)
     } catch (e) {
       console.error(e)
     } finally {
@@ -140,7 +135,6 @@ export function MiniWalletProvider({
         method: "eth_getBalance",
         params: [account, "latest"],
       })
-      console.log("balanceRes: ", Number(BigInt(balanceRes as string)))
       setBalanceValue(BigInt(balanceRes as string).toString())
     } catch (e) {
       console.error(e)
@@ -211,11 +205,11 @@ export function MiniWalletProvider({
       console.log("AccountsChanged accounts: ", accounts)
       setAccount(accounts[0])
     }
-    console.log("监听")
+    console.log("Listen chainChanged and accountsChanged")
     curWalletProvider.on("chainChanged", handleChainChanged)
     curWalletProvider.on("accountsChanged", handleAccountsChanged)
     return () => {
-      console.log("取消监听")
+      console.log("RemoveListener chainChanged and accountsChanged")
       curWalletProvider.removeListener("chainChanged", handleChainChanged)
       curWalletProvider.removeListener("accountsChanged", handleAccountsChanged)
     }

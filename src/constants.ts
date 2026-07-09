@@ -34,6 +34,7 @@ export const WALLETS: WalletProvider[] = [
 /** EIP-6963 rdns → wallet id */
 export const RDNS_TO_WALLET_ID: Record<string, string> = {
   "io.metamask": "metamask",
+  "com.okex.wallet": "okx", // 沿用旧品牌 OKEx 的问题
   "com.okx.wallet": "okx",
   "app.phantom": "phantom",
   "com.coinbase.wallet": "coinbase",

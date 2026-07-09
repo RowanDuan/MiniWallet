@@ -7,7 +7,7 @@ function App() {
 
   return (
     <section className="pt-2 text-center">
-      <MiniWalletButton label="Cxxxxxt Wxxxxt" />
+      <MiniWalletButton />
     </section>
   )
 }

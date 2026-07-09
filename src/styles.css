@@ -1,0 +1,4 @@
+/* 组件库样式：不引入 preflight，避免影响宿主页面全局样式 */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);

@@ -1,22 +1,39 @@
 {
   "name": "miniwallet",
-  "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "React wallet connect button with multi-wallet support via EIP-6963",
   "type": "module",
+  "main": "./dist/miniwallet.js",
+  "module": "./dist/miniwallet.js",
+  "types": "./dist/miniwallet.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/miniwallet.d.ts",
+      "import": "./dist/miniwallet.js"
+    },
+    "./style.css": "./dist/miniwallet.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "prepublishOnly": "pnpm build"
   },
-  "dependencies": {
-    "@tailwindcss/vite": "^4.3.2",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7",
-    "tailwindcss": "^4.3.2"
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@microsoft/api-extractor": "^7.58.9",
+    "@tailwindcss/vite": "^4.3.2",
     "@types/node": "^24.13.2",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
@@ -27,8 +44,30 @@
     "globals": "^17.7.0",
     "prettier": "^3.9.4",
     "prettier-plugin-tailwindcss": "^0.8.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "tailwindcss": "^4.3.2",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.62.0",
-    "vite": "^8.1.1"
-  }
+    "vite": "^8.1.1",
+    "vite-plugin-dts": "^5.0.3"
+  },
+  "keywords": [
+    "react",
+    "wallet",
+    "web3",
+    "eip-6963",
+    "metamask",
+    "ethereum"
+  ],
+  "author": "RowanDuan",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RowanDuan/MiniWallet.git"
+  },
+  "bugs": {
+    "url": "https://github.com/RowanDuan/MiniWallet/issues"
+  },
+  "homepage": "https://github.com/RowanDuan/MiniWallet#readme"
 }

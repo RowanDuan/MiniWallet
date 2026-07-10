@@ -86,8 +86,9 @@ export function MiniWalletProvider({
         setConnectingWallet(null)
       } catch (error) {
         console.log("error: ", error)
-        const errCode = error?.code ?? ""
-        const errMsg = error?.message ?? ""
+        const e = error as { code?: number | string; message?: string }
+        const errCode = e?.code ?? ""
+        const errMsg = e?.message ?? ""
         if (errCode === -32002) {
           alert(`连接已发起，请在扩展中确认连接`)
           return
@@ -134,9 +135,11 @@ export function MiniWalletProvider({
           params: [{ chainId: `0x${chain.id.toString(16)}` }],
         })
         setSelectedChainId(chain.id)
-      } catch (switchError: unknown) {
-        const errCode = switchError?.code ?? ""
-        const errMsg = switchError?.message ?? ""
+      } catch (switchError) {
+        console.log("switchError: ", switchError)
+        const e = switchError as { code?: number | string; message?: string }
+        const errCode = e?.code ?? ""
+        const errMsg = e?.message ?? ""
         alert(
           `Switch failed${errCode && `\n${errCode}`}${errMsg && `\n${errMsg}`}`
         )

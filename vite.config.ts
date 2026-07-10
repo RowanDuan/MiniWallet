@@ -25,12 +25,22 @@ function injectCssIntoLibEntry(): Plugin {
 }
 
 // https://vite.dev/config/
-export default defineConfig(({ command }) => {
+export default defineConfig(({ command, mode }) => {
   const plugins = [react(), tailwindcss()]
 
-  // 本地 Demo：pnpm dev 仍走应用模式
-  if (command === "serve") {
-    return { plugins }
+  // 本地 Demo / Vercel 预览站：走应用模式（入口 index.html → dev/main.tsx）
+  if (command === "serve" || mode === "demo") {
+    return {
+      plugins,
+      ...(mode === "demo"
+        ? {
+            build: {
+              outDir: "dist-demo",
+              emptyOutDir: true,
+            },
+          }
+        : {}),
+    }
   }
 
   // 发布构建：打 JS 库 + 抽出组件 CSS + 生成类型声明

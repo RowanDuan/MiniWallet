@@ -28,7 +28,10 @@ export function MiniWalletButton({
   const [copyLabel, setCopyLabel] = useState("复制地址")
 
   const accountText = useMemo(() => {
-    return `${account.slice(0, 6)}...${account.slice(-4)}`
+    if (account) {
+      return `${account.slice(0, 6)}...${account.slice(-4)}`
+    }
+    return ""
   }, [account])
 
   const openModal = useCallback(() => {

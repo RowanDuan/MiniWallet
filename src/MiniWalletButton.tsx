@@ -1,7 +1,7 @@
 import type { MiniWalletButtonProps } from "./types.ts"
 import { useMiniWallet } from "./useMiniWallet.ts"
 import { WALLETS } from "./constants.ts"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import disconnectIcon from "./icons/disconnect.svg"
 import loadingIcon from "./icons/loading.svg"
 
@@ -24,6 +24,12 @@ export function MiniWalletButton({
   // UI层hook
   const [modalOpen, setModalOpen] = useState<boolean>(false)
   const [isConnectCalled, setIsConnectCalled] = useState(false)
+  const [accountModalOpen, setAccountModalOpen] = useState(false)
+  const [copyLabel, setCopyLabel] = useState("复制地址")
+
+  const accountText = useMemo(() => {
+    return `${account.slice(0, 6)}...${account.slice(-4)}`
+  }, [account])
 
   const openModal = useCallback(() => {
     setModalOpen(true)
@@ -33,9 +39,22 @@ export function MiniWalletButton({
     setModalOpen(false)
   }, [])
 
+  const copyAddress = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(account)
+      setCopyLabel("已复制!")
+      setTimeout(() => {
+        setCopyLabel("复制地址")
+      }, 1000)
+    } catch (err) {
+      console.error("copy", err)
+    }
+  }, [account])
+
   useEffect(() => {
     if (!connectingWallet) {
       setModalOpen(false)
+      setAccountModalOpen(false)
     }
   }, [connectingWallet])
 
@@ -54,23 +73,73 @@ export function MiniWalletButton({
           </option>
         ))}
       </select>
-      <div className="flex items-center justify-center space-x-2 rounded-md bg-white px-2 py-2.5 shadow-lg inset-ring-1 shadow-gray-200 inset-ring-gray-100">
-        {wallet && (
-          <img src={wallet.icon} alt={wallet.name} className="h-6 w-6" />
-        )}
-        <div className="mr-1">
-          {account.slice(0, 6)}...{account.slice(-4)}
+      <div className="flex items-center justify-center rounded-2xl bg-white pr-3 shadow-lg inset-ring-1 shadow-gray-200 inset-ring-gray-100">
+        <div
+          onClick={() => {
+            setAccountModalOpen(true)
+          }}
+          className="flex cursor-pointer items-center justify-center space-x-2 rounded-l-2xl py-2.5 pr-1 pl-3 hover:bg-gray-50"
+        >
+          {wallet && (
+            <img src={wallet.icon} alt={wallet.name} className="h-6 w-6" />
+          )}
+          <div className="mr-1">{accountText}</div>
+          <span className="text-sm text-gray-400">
+            ({balance} {selectedChain?.symbol ?? ""})
+          </span>
         </div>
-        <span className="text-sm text-gray-400">
-          ({balance} {selectedChain?.symbol ?? ""})
-        </span>
         <button
-          className="h-6 w-6 cursor-pointer rounded-full"
+          className="ml-1 h-6 w-6 cursor-pointer rounded-full"
           onClick={disconnect}
         >
           <img src={disconnectIcon} alt="disconnect" className="h-[22px] w-6" />
         </button>
       </div>
+      {accountModalOpen && (
+        <div className="z-index-10 fixed top-0 right-0 bottom-0 left-0 bg-[rgba(0,0,0,0.5)]">
+          <div className="absolute top-1/2 left-1/2 flex h-auto w-[380px] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-3 rounded-3xl bg-white p-10 pt-5 text-center">
+            <div className="mb-[-12px] w-full text-right">
+              <button
+                className="mr-[-20px] cursor-pointer rounded-full p-1 hover:bg-gray-100"
+                onClick={() => {
+                  setAccountModalOpen(false)
+                }}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="h-8 w-8"
+                >
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
+              </button>
+            </div>
+            {wallet && (
+              <img src={wallet.icon} alt={wallet.name} className="h-16 w-16" />
+            )}
+            <p>{accountText}</p>
+            <div className="mt-2 w-full space-x-10">
+              <button
+                onClick={copyAddress}
+                className="w-[112px] cursor-pointer rounded-xl bg-gray-700 py-2 text-white shadow-md shadow-gray-500/50 outline-none"
+              >
+                {copyLabel}
+              </button>
+              <button
+                type="button"
+                onClick={disconnect}
+                className="w-[112px] cursor-pointer rounded-xl bg-red-400 py-2 text-white shadow-md shadow-red-500/50 outline-none"
+              >
+                断开连接
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   ) : (
     <div>
@@ -101,7 +170,7 @@ export function MiniWalletButton({
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
-                  className="h-5 w-5"
+                  className="h-8 w-8"
                 >
                   <path d="M18 6 6 18" />
                   <path d="m6 6 12 12" />

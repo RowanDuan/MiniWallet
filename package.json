@@ -1,6 +1,6 @@
 {
   "name": "miniwallet",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "React wallet connect button with multi-wallet support via EIP-6963",
   "type": "module",
   "main": "./dist/miniwallet.js",

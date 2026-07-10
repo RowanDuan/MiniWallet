@@ -59,6 +59,8 @@ export default defineConfig(({ command, mode }) => {
     publicDir: false,
     build: {
       emptyOutDir: true,
+      // 交给消费方打包器压缩，避免二次 minify 干扰排查
+      minify: false,
       lib: {
         entry: resolve(rootDir, "src/index.ts"),
         name: "MiniWallet",

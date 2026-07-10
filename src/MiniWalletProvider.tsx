@@ -1,6 +1,7 @@
 import {
   useMemo,
   useState,
+  useRef,
   type ReactNode,
   useCallback,
   useEffect,
@@ -28,18 +29,18 @@ export function MiniWalletProvider({
   const [balanceValue, setBalanceValue] = useState<string>("")
   const [connectingWallet, setConnectingWallet] =
     useState<WalletProvider | null>(null)
-  const [eip6963Providers, setEip6963Providers] = useState<
-    Record<string, InjectedProvider>
-  >({})
+  // EIP-1193 provider 带内部方法，不能放进 useState；用 ref 保存原始引用
+  const eip6963ProvidersRef = useRef<Record<string, InjectedProvider>>({})
+  const [providersVersion, setProvidersVersion] = useState(0)
 
   const chainsList = useMemo(() => {
     return chains.length > 0 ? chains : DEFAULT_CHAINS
   }, [chains])
 
-  const curWalletProvider = useMemo(
-    () => eip6963Providers[selectedWalletId] ?? null,
-    [eip6963Providers, selectedWalletId]
-  )
+  const curWalletProvider = useMemo(() => {
+    void providersVersion
+    return eip6963ProvidersRef.current[selectedWalletId] ?? null
+  }, [providersVersion, selectedWalletId])
 
   const wallet = useMemo(() => {
     return WALLETS.find((w) => w.id === selectedWalletId)
@@ -60,48 +61,45 @@ export function MiniWalletProvider({
     return Number(formatUnits(balanceValue, selectedChain.decimals)).toFixed(3)
   }, [balanceValue, selectedChain])
 
-  const connect = useCallback(
-    async (w: WalletProvider) => {
-      const { id } = w
-      try {
-        console.log("eip6963Providers: ", eip6963Providers)
-        const provider = eip6963Providers[id]
-        if (!provider) {
-          alert("请安装钱包")
-          return
-        }
-        // setConnectingWallet(w)
-        console.log("provider: ", provider)
-        const accounts = (await provider.request({
-          method: "eth_requestAccounts",
-        })) as string[]
-        console.log("accounts: ", accounts)
-        console.log("provider.chainId: ", provider.chainId)
-        const chainId = parseInt(provider.chainId as string, 16)
-        setAccount(accounts[0])
-        setSelectedWalletId(id)
-        setSelectedChainId(chainId)
-        localStorage.setItem("miniwallet:lastWalletId", id)
-        // setConnectingWallet(null)
-      } catch (error) {
-        console.log("error: ", error)
-        const e = error as { code?: number | string; message?: string }
-        const errCode = e?.code ?? ""
-        const errMsg = e?.message ?? ""
-        if (errCode === -32002) {
-          alert(`连接已发起，请在扩展中确认连接`)
-          return
-        }
-        alert(
-          `Connect failed${errCode && `\n${errCode}`}${errMsg && `\n${errMsg}`}`
-        )
-        setConnectingWallet(null)
-      } finally {
-        // setConnectingWallet(null)
+  const connect = useCallback(async (w: WalletProvider) => {
+    const { id } = w
+    try {
+      console.log("eip6963Providers: ", eip6963ProvidersRef.current)
+      const provider = eip6963ProvidersRef.current[id]
+      if (!provider || typeof provider.request !== "function") {
+        alert("请安装钱包")
+        return
       }
-    },
-    [eip6963Providers]
-  )
+      setConnectingWallet(w)
+      console.log("provider: ", provider)
+      const accounts = (await provider.request({
+        method: "eth_requestAccounts",
+      })) as string[]
+      console.log("accounts: ", accounts)
+      console.log("provider.chainId: ", provider.chainId)
+      const chainId = parseInt(String(provider.chainId ?? "0x0"), 16)
+      setAccount(accounts[0])
+      setSelectedWalletId(id)
+      setSelectedChainId(chainId)
+      localStorage.setItem("miniwallet:lastWalletId", id)
+      setConnectingWallet(null)
+    } catch (error) {
+      console.log("error: ", error)
+      const e = error as { code?: number | string; message?: string }
+      const errCode = e?.code ?? ""
+      const errMsg = e?.message ?? ""
+      if (errCode === -32002) {
+        alert(`连接已发起，请在扩展中确认连接`)
+        return
+      }
+      alert(
+        `Connect failed${errCode && `\n${errCode}`}${errMsg && `\n${errMsg}`}`
+      )
+      setConnectingWallet(null)
+    } finally {
+      // setConnectingWallet(null)
+    }
+  }, [])
 
   const disconnect = useCallback(async () => {
     try {
@@ -197,18 +195,22 @@ export function MiniWalletProvider({
     const handler = ((event: CustomEvent) => {
       const { info, provider } = event.detail ?? {}
       const walletId = RDNS_TO_WALLET_ID[info?.rdns]
-      if (!walletId || !provider?.request) return
-      setEip6963Providers((prev) =>
-        prev[walletId] === provider ? prev : { ...prev, [walletId]: provider }
-      )
+      if (!walletId || typeof provider?.request !== "function") return
+      if (eip6963ProvidersRef.current[walletId] === provider) return
+      eip6963ProvidersRef.current = {
+        ...eip6963ProvidersRef.current,
+        [walletId]: provider,
+      }
+      setProvidersVersion((v) => v + 1)
     }) as EventListener
 
     window.addEventListener("eip6963:announceProvider", handler)
     window.dispatchEvent(new Event("eip6963:requestProvider"))
 
     return () => {
+      // 只移除监听，不清空 ref：避免 React Strict Mode 双挂载清空后、
+      // 钱包尚未再次 announce 时用户点击连接拿到空 provider
       window.removeEventListener("eip6963:announceProvider", handler)
-      setEip6963Providers({})
     }
   }, [])
 
@@ -229,15 +231,18 @@ export function MiniWalletProvider({
     }
     const handleAccountsChanged = (accounts: Array<string>) => {
       console.log("AccountsChanged accounts: ", accounts)
-      setAccount(accounts[0])
+      setAccount(accounts[0] ?? "")
     }
     console.log("Listen chainChanged and accountsChanged")
     curWalletProvider.on("chainChanged", handleChainChanged)
     curWalletProvider.on("accountsChanged", handleAccountsChanged)
     return () => {
       console.log("RemoveListener chainChanged and accountsChanged")
-      curWalletProvider.removeListener("chainChanged", handleChainChanged)
-      curWalletProvider.removeListener("accountsChanged", handleAccountsChanged)
+      curWalletProvider.removeListener?.("chainChanged", handleChainChanged)
+      curWalletProvider.removeListener?.(
+        "accountsChanged",
+        handleAccountsChanged
+      )
     }
   }, [curWalletProvider, isConnected])
 
@@ -253,7 +258,7 @@ export function MiniWalletProvider({
     const lastWalletId = localStorage.getItem("miniwallet:lastWalletId")
     if (!lastWalletId) return
 
-    const provider = eip6963Providers[lastWalletId]
+    const provider = eip6963ProvidersRef.current[lastWalletId]
     if (!provider) return // 还没 announce，等下次 effect
 
     // 利用 闭包 和 cancelled 变量，在该 useEffect 被重新触发时阻止上一轮 useEffect 的异步函数回来后更新数据
@@ -272,13 +277,13 @@ export function MiniWalletProvider({
 
       setAccount(accounts[0])
       setSelectedWalletId(lastWalletId)
-      setSelectedChainId(parseInt(provider.chainId as string, 16))
+      setSelectedChainId(parseInt(String(provider.chainId ?? "0x0"), 16))
     })()
 
     return () => {
       cancelled = true
     }
-  }, [eip6963Providers])
+  }, [providersVersion])
 
   return (
     <MiniWalletContext.Provider value={value}>

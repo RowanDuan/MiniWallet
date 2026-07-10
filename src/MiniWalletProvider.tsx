@@ -27,8 +27,7 @@ export function MiniWalletProvider({
   const [selectedWalletId, setSelectedWalletId] = useState<string>("")
   const [selectedChainId, setSelectedChainId] = useState<number>(0)
   const [balanceValue, setBalanceValue] = useState<string>("")
-  const [connectingWallet, setConnectingWallet] =
-    useState<WalletProvider | null>(null)
+  const [connectingWallet] = useState<WalletProvider | null>(null)
   // EIP-1193 provider 带内部方法，不能放进 useState；用 ref 保存原始引用
   const eip6963ProvidersRef = useRef<Record<string, InjectedProvider>>({})
   const [providersVersion, setProvidersVersion] = useState(0)
@@ -63,14 +62,15 @@ export function MiniWalletProvider({
 
   const connect = useCallback(async (w: WalletProvider) => {
     const { id } = w
+    // 与 0.1.1 一致：先取 provider 并校验，request 前不 setState
+    console.log("eip6963Providers: ", eip6963ProvidersRef.current)
+    const provider = eip6963ProvidersRef.current[id]
+    if (!provider || typeof provider.request !== "function") {
+      alert("请安装钱包")
+      return
+    }
+
     try {
-      console.log("eip6963Providers: ", eip6963ProvidersRef.current)
-      const provider = eip6963ProvidersRef.current[id]
-      if (!provider || typeof provider.request !== "function") {
-        alert("请安装钱包")
-        return
-      }
-      setConnectingWallet(w)
       console.log("provider: ", provider)
       const accounts = (await provider.request({
         method: "eth_requestAccounts",
@@ -82,7 +82,6 @@ export function MiniWalletProvider({
       setSelectedWalletId(id)
       setSelectedChainId(chainId)
       localStorage.setItem("miniwallet:lastWalletId", id)
-      setConnectingWallet(null)
     } catch (error) {
       console.log("error: ", error)
       const e = error as { code?: number | string; message?: string }
@@ -95,9 +94,6 @@ export function MiniWalletProvider({
       alert(
         `Connect failed${errCode && `\n${errCode}`}${errMsg && `\n${errMsg}`}`
       )
-      setConnectingWallet(null)
-    } finally {
-      // setConnectingWallet(null)
     }
   }, [])
 

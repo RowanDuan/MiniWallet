@@ -26,6 +26,8 @@ export function MiniWalletProvider({
   const [selectedWalletId, setSelectedWalletId] = useState<string>("")
   const [selectedChainId, setSelectedChainId] = useState<number>(0)
   const [balanceValue, setBalanceValue] = useState<string>("")
+  const [connectingWallet, setConnectingWallet] =
+    useState<WalletProvider | null>(null)
   const [eip6963Providers, setEip6963Providers] = useState<
     Record<string, InjectedProvider>
   >({})
@@ -59,14 +61,16 @@ export function MiniWalletProvider({
   }, [balanceValue, selectedChain])
 
   const connect = useCallback(
-    async ({ id }: WalletProvider) => {
-      const provider = eip6963Providers[id]
-      if (!provider) {
-        alert("请安装钱包")
-        return
-      }
-
+    async (w: WalletProvider) => {
+      const { id } = w
       try {
+        console.log("eip6963Providers: ", eip6963Providers)
+        const provider = eip6963Providers[id]
+        if (!provider) {
+          alert("请安装钱包")
+          return
+        }
+        setConnectingWallet(w)
         console.log("provider: ", provider)
         const accounts = (await provider.request({
           method: "eth_requestAccounts",
@@ -80,7 +84,9 @@ export function MiniWalletProvider({
         localStorage.setItem("miniwallet:lastWalletId", id)
       } catch (error) {
         console.error("连接失败:", error)
-        alert("连接失败")
+        alert("连接失败,请确认钱包状态")
+      } finally {
+        setConnectingWallet(null)
       }
     },
     [eip6963Providers]
@@ -146,6 +152,7 @@ export function MiniWalletProvider({
       account,
       balance,
       isConnected,
+      connectingWallet,
       selectedChain,
       wallet,
       chains: chainsList,
@@ -157,6 +164,7 @@ export function MiniWalletProvider({
       account,
       balance,
       isConnected,
+      connectingWallet,
       selectedChain,
       wallet,
       chainsList,

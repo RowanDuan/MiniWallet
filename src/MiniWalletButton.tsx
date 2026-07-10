@@ -1,8 +1,9 @@
 import type { MiniWalletButtonProps } from "./types.ts"
 import { useMiniWallet } from "./useMiniWallet.ts"
 import { WALLETS } from "./constants.ts"
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import disconnectIcon from "./icons/disconnect.svg"
+import loadingIcon from "./icons/loading.svg"
 
 export function MiniWalletButton({
   label = "Connect Wallet",
@@ -11,6 +12,7 @@ export function MiniWalletButton({
     account,
     balance,
     isConnected,
+    connectingWallet,
     selectedChain,
     wallet,
     switchChain,
@@ -29,6 +31,12 @@ export function MiniWalletButton({
   const closeModal = useCallback(() => {
     setModalOpen(false)
   }, [])
+
+  useEffect(() => {
+    if (!connectingWallet) {
+      setModalOpen(false)
+    }
+  }, [connectingWallet])
 
   return isConnected ? (
     <section className="inline-flex items-center justify-center text-center">
@@ -74,7 +82,7 @@ export function MiniWalletButton({
       </button>
       {modalOpen && (
         <div className="z-index-10 fixed top-0 right-0 bottom-0 left-0 bg-[rgba(0,0,0,0.5)]">
-          <div className="absolute top-1/2 left-1/2 flex h-auto w-[460px] -translate-x-1/2 -translate-y-1/2 flex-col gap-2 rounded-md bg-white p-6">
+          <div className="absolute top-1/2 left-1/2 flex h-auto w-[380px] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-3xl bg-white p-6">
             <div className="mb-2 flex items-center justify-between">
               <span className="text-2xl font-bold">Connect Wallet</span>
               <button
@@ -96,25 +104,37 @@ export function MiniWalletButton({
                 </svg>
               </button>
             </div>
-            {WALLETS.map((w) => (
-              <button
-                key={w.id}
-                type="button"
-                onClick={() => {
-                  setModalOpen(false)
-                  connect(w)
-                }}
-                className="flex cursor-pointer items-center gap-2 rounded-md border border-gray-300 px-4 py-2"
-              >
-                <img src={w.icon} alt={w.name} className="h-8 w-8" />
-                <div className="flex flex-col justify-between text-left">
-                  <p>{w.name}</p>
-                  <span className="text-xs text-gray-500">
-                    Connect your {w.name} wallet
-                  </span>
+            <div className="relative w-full space-y-4">
+              {connectingWallet && (
+                <div className="absolute inset-0 mb-0 flex flex-col items-center justify-center rounded-xl bg-[rgba(255,255,255,0.9)] text-black">
+                  <div>正在连接{connectingWallet.name}...</div>
+                  <div className="my-1.5 text-xs">请在扩展中确认连接</div>
+                  <img
+                    src={loadingIcon}
+                    alt="spin"
+                    className="h-8 w-8 animate-[spin_2s_linear_infinite]"
+                  />
                 </div>
-              </button>
-            ))}
+              )}
+              {WALLETS.map((w) => (
+                <button
+                  key={w.id}
+                  type="button"
+                  onClick={() => {
+                    connect(w)
+                  }}
+                  className="flex w-full cursor-pointer items-center gap-2 rounded-xl border border-gray-300 px-4 py-2 hover:bg-gray-100"
+                >
+                  <img src={w.icon} alt={w.name} className="h-8 w-8" />
+                  <div className="flex flex-col justify-between text-left">
+                    <p>{w.name}</p>
+                    <span className="text-xs text-gray-500">
+                      Connect your {w.name} wallet
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       )}

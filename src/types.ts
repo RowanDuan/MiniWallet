@@ -29,6 +29,7 @@ export type WalletSate = {
   account: string
   balance: string
   isConnected: boolean
+  connectingWallet: WalletProvider | null
   selectedChain: ChainConfig | null
   wallet: WalletProvider | undefined
   chains: ChainConfig[]

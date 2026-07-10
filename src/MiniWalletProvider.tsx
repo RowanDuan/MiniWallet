@@ -70,7 +70,6 @@ export function MiniWalletProvider({
           alert("请安装钱包")
           return
         }
-        setSelectedWalletId(id) // 保存id, 触发监听
         setConnectingWallet(w)
         console.log("provider: ", provider)
         const accounts = (await provider.request({
@@ -80,7 +79,7 @@ export function MiniWalletProvider({
         console.log("provider.chainId: ", provider.chainId)
         const chainId = parseInt(provider.chainId as string, 16)
         setAccount(accounts[0])
-        // setSelectedWalletId(id)
+        setSelectedWalletId(id)
         setSelectedChainId(chainId)
         localStorage.setItem("miniwallet:lastWalletId", id)
         setConnectingWallet(null)
@@ -96,8 +95,9 @@ export function MiniWalletProvider({
         alert(
           `Connect failed${errCode && `\n${errCode}`}${errMsg && `\n${errMsg}`}`
         )
-      } finally {
         setConnectingWallet(null)
+      } finally {
+        // setConnectingWallet(null)
       }
     },
     [eip6963Providers]
@@ -105,14 +105,16 @@ export function MiniWalletProvider({
 
   const disconnect = useCallback(async () => {
     try {
-      if (!curWalletProvider) {
+      if (!curWalletProvider || !selectedWalletId) {
         alert("请安装钱包")
         return
       }
-      await curWalletProvider.request({
-        method: "wallet_revokePermissions",
-        params: [{ eth_accounts: {} }],
-      })
+      if (selectedWalletId !== "okx") {
+        await curWalletProvider.request({
+          method: "wallet_revokePermissions",
+          params: [{ eth_accounts: {} }],
+        })
+      }
     } catch (e) {
       console.error("disconnect error: ", e)
     } finally {
@@ -121,7 +123,7 @@ export function MiniWalletProvider({
       setSelectedChainId(0)
       localStorage.removeItem("miniwallet:lastWalletId")
     }
-  }, [curWalletProvider])
+  }, [curWalletProvider, selectedWalletId])
 
   const switchChain = useCallback(
     async (chain: ChainConfig) => {

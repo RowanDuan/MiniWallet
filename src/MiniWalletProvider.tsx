@@ -220,10 +220,7 @@ export function MiniWalletProvider({
   }, [getBalance, selectedChainId])
 
   useEffect(() => {
-    if (
-      // !isConnected ||
-      !curWalletProvider?.on
-    ) {
+    if (!isConnected || !curWalletProvider?.on) {
       return
     }
     const handleChainChanged = (chainId: string) => {
@@ -242,7 +239,7 @@ export function MiniWalletProvider({
       curWalletProvider.removeListener("chainChanged", handleChainChanged)
       curWalletProvider.removeListener("accountsChanged", handleAccountsChanged)
     }
-  }, [curWalletProvider])
+  }, [curWalletProvider, isConnected])
 
   // Get balance every 10 seconds
   useEffect(() => {

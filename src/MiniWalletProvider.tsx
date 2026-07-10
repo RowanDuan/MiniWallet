@@ -70,7 +70,7 @@ export function MiniWalletProvider({
           alert("请安装钱包")
           return
         }
-        setConnectingWallet(w)
+        // setConnectingWallet(w)
         console.log("provider: ", provider)
         const accounts = (await provider.request({
           method: "eth_requestAccounts",
@@ -82,7 +82,7 @@ export function MiniWalletProvider({
         setSelectedWalletId(id)
         setSelectedChainId(chainId)
         localStorage.setItem("miniwallet:lastWalletId", id)
-        setConnectingWallet(null)
+        // setConnectingWallet(null)
       } catch (error) {
         console.log("error: ", error)
         const e = error as { code?: number | string; message?: string }

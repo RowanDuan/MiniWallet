@@ -23,6 +23,7 @@ export function MiniWalletButton({
 
   // UI层hook
   const [modalOpen, setModalOpen] = useState<boolean>(false)
+  const [isConnectCalled, setIsConnectCalled] = useState(false)
 
   const openModal = useCallback(() => {
     setModalOpen(true)
@@ -89,7 +90,10 @@ export function MiniWalletButton({
                 type="button"
                 aria-label="Close"
                 className="cursor-pointer rounded-full p-1 hover:bg-gray-100"
-                onClick={closeModal}
+                onClick={() => {
+                  setIsConnectCalled(false)
+                  closeModal()
+                }}
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -105,7 +109,7 @@ export function MiniWalletButton({
               </button>
             </div>
             <div className="relative w-full space-y-4">
-              {connectingWallet && (
+              {isConnectCalled && connectingWallet && (
                 <div className="absolute inset-0 mb-0 flex flex-col items-center justify-center rounded-xl bg-[rgba(255,255,255,0.9)] text-black">
                   <div>正在连接{connectingWallet.name}...</div>
                   <div className="my-1.5 text-xs">请在扩展中确认连接</div>
@@ -121,6 +125,7 @@ export function MiniWalletButton({
                   key={w.id}
                   type="button"
                   onClick={() => {
+                    setIsConnectCalled(true)
                     connect(w)
                   }}
                   className="flex w-full cursor-pointer items-center gap-2 rounded-xl border border-gray-300 px-4 py-2 hover:bg-gray-100"

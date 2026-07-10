@@ -6,7 +6,7 @@ function App() {
   // const { account, balance, connect, disconnect } = useMiniWallet()
 
   return (
-    <section className="pt-2 text-center">
+    <section className="pt-36 text-center">
       <MiniWalletButton />
     </section>
   )

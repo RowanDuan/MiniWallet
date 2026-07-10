@@ -70,6 +70,7 @@ export function MiniWalletProvider({
           alert("请安装钱包")
           return
         }
+        setSelectedWalletId(id) // 保存id, 触发监听
         setConnectingWallet(w)
         console.log("provider: ", provider)
         const accounts = (await provider.request({
@@ -79,12 +80,21 @@ export function MiniWalletProvider({
         console.log("provider.chainId: ", provider.chainId)
         const chainId = parseInt(provider.chainId as string, 16)
         setAccount(accounts[0])
-        setSelectedWalletId(id)
+        // setSelectedWalletId(id)
         setSelectedChainId(chainId)
         localStorage.setItem("miniwallet:lastWalletId", id)
+        setConnectingWallet(null)
       } catch (error) {
-        console.error("连接失败:", error)
-        alert("连接失败,请确认钱包状态")
+        console.log("error: ", error)
+        const errCode = error?.code ?? ""
+        const errMsg = error?.message ?? ""
+        if (errCode === -32002) {
+          alert(`连接已发起，请在扩展中确认连接`)
+          return
+        }
+        alert(
+          `Connect failed${errCode && `\n${errCode}`}${errMsg && `\n${errMsg}`}`
+        )
       } finally {
         setConnectingWallet(null)
       }
@@ -125,8 +135,11 @@ export function MiniWalletProvider({
         })
         setSelectedChainId(chain.id)
       } catch (switchError: unknown) {
-        console.error("切换失败:", switchError)
-        alert("切换失败")
+        const errCode = switchError?.code ?? ""
+        const errMsg = switchError?.message ?? ""
+        alert(
+          `Switch failed${errCode && `\n${errCode}`}${errMsg && `\n${errMsg}`}`
+        )
       }
     },
     [curWalletProvider]
@@ -202,7 +215,10 @@ export function MiniWalletProvider({
   }, [getBalance, selectedChainId])
 
   useEffect(() => {
-    if (!isConnected || !curWalletProvider?.on) {
+    if (
+      // !isConnected ||
+      !curWalletProvider?.on
+    ) {
       return
     }
     const handleChainChanged = (chainId: string) => {
@@ -221,7 +237,7 @@ export function MiniWalletProvider({
       curWalletProvider.removeListener("chainChanged", handleChainChanged)
       curWalletProvider.removeListener("accountsChanged", handleAccountsChanged)
     }
-  }, [isConnected, curWalletProvider])
+  }, [curWalletProvider])
 
   // Get balance every 10 seconds
   useEffect(() => {

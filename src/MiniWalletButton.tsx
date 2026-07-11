@@ -3,7 +3,7 @@ import { useMiniWallet } from "./useMiniWallet.ts"
 import { WALLETS } from "./constants.ts"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import disconnectIcon from "./icons/disconnect.svg"
-// import loadingIcon from "./icons/loading.svg"
+import loadingIcon from "./icons/loading.svg"
 
 export function MiniWalletButton({
   label = "Connect Wallet",
@@ -12,7 +12,7 @@ export function MiniWalletButton({
     account,
     balance,
     isConnected,
-    // connectingWallet,
+    connectingWallet,
     selectedChain,
     wallet,
     switchChain,
@@ -23,7 +23,7 @@ export function MiniWalletButton({
 
   // UI层hook
   const [modalOpen, setModalOpen] = useState<boolean>(false)
-  // const [isConnectCalled, setIsConnectCalled] = useState(false)
+  const [isConnectCalled, setIsConnectCalled] = useState(false)
   const [accountModalOpen, setAccountModalOpen] = useState(false)
   const [copyLabel, setCopyLabel] = useState("复制地址")
 
@@ -34,12 +34,18 @@ export function MiniWalletButton({
     return ""
   }, [account])
 
+  const isUnknowChain = useMemo(() => {
+    return isConnected && !selectedChain
+  }, [isConnected, selectedChain])
+
   const openModal = useCallback(() => {
     setModalOpen(true)
   }, [])
 
   const closeModal = useCallback(() => {
     setModalOpen(false)
+    setIsConnectCalled(false)
+    setAccountModalOpen(false)
   }, [])
 
   const copyAddress = useCallback(async () => {
@@ -54,23 +60,17 @@ export function MiniWalletButton({
     }
   }, [account])
 
-  // useEffect(() => {
-  //   if (!connectingWallet) {
-  //     setModalOpen(false)
-  //     setAccountModalOpen(false)
-  //   }
-  // }, [connectingWallet])
-
   useEffect(() => {
     if (isConnected) {
-      setModalOpen(false)
+      closeModal()
     }
-  }, [isConnected])
+  }, [closeModal, isConnected])
 
   return isConnected ? (
     <section className="inline-flex items-center justify-center text-center">
+      {/* Chain list */}
       <select
-        value={selectedChain?.id}
+        value={isUnknowChain ? "unknow" : selectedChain?.id}
         onChange={(e) =>
           switchChain(chains.find((c) => c.id === Number(e.target.value))!)
         }
@@ -81,6 +81,11 @@ export function MiniWalletButton({
             {chain.name}
           </option>
         ))}
+        {isUnknowChain && (
+          <option key="unknow" value="unknow">
+            未知的网络
+          </option>
+        )}
       </select>
       <div className="flex items-center justify-center rounded-2xl bg-white pr-3 shadow-lg inset-ring-1 shadow-gray-200 inset-ring-gray-100">
         <div
@@ -104,6 +109,8 @@ export function MiniWalletButton({
           <img src={disconnectIcon} alt="disconnect" className="h-[22px] w-6" />
         </button>
       </div>
+
+      {/* Account information modal */}
       {accountModalOpen && (
         <div className="z-index-10 fixed top-0 right-0 bottom-0 left-0 bg-[rgba(0,0,0,0.5)]">
           <div className="absolute top-1/2 left-1/2 flex h-auto w-[380px] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-3 rounded-3xl bg-white p-10 pt-5 text-center">
@@ -152,6 +159,7 @@ export function MiniWalletButton({
     </section>
   ) : (
     <div>
+      {/* Connect Wallet button */}
       <button
         type="button"
         onClick={openModal}
@@ -159,6 +167,8 @@ export function MiniWalletButton({
       >
         {label}
       </button>
+
+      {/* Wallets list modal */}
       {modalOpen && (
         <div className="z-index-10 fixed top-0 right-0 bottom-0 left-0 bg-[rgba(0,0,0,0.5)]">
           <div className="absolute top-1/2 left-1/2 flex h-auto w-[380px] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-3xl bg-white p-6">
@@ -184,7 +194,7 @@ export function MiniWalletButton({
               </button>
             </div>
             <div className="relative w-full space-y-4">
-              {/* {isConnectCalled && connectingWallet && (
+              {isConnectCalled && connectingWallet && (
                 <div className="absolute inset-0 mb-0 flex flex-col items-center justify-center rounded-xl bg-[rgba(255,255,255,0.9)] text-black">
                   <div>正在连接{connectingWallet.name}...</div>
                   <div className="my-1.5 text-xs">请在扩展中确认连接</div>
@@ -194,12 +204,15 @@ export function MiniWalletButton({
                     className="h-8 w-8 animate-[spin_2s_linear_infinite]"
                   />
                 </div>
-              )} */}
+              )}
               {WALLETS.map((w) => (
                 <button
                   key={w.id}
                   type="button"
-                  onClick={() => connect(w)}
+                  onClick={() => {
+                    setIsConnectCalled(true)
+                    connect(w)
+                  }}
                   className="flex w-full cursor-pointer items-center gap-2 rounded-xl border border-gray-300 px-4 py-2 hover:bg-gray-100"
                 >
                   <img src={w.icon} alt={w.name} className="h-8 w-8" />
